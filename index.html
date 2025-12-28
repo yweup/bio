@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>давит | digital creator</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #0f172a;
+            overflow: hidden;
+        }
+
+        /* Glassmorphism Effect */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Ambient Glow Blobs */
+        .blob {
+            position: absolute;
+            filter: blur(80px);
+            z-index: 0;
+            opacity: 0.6;
+            animation: float 10s infinite ease-in-out;
+        }
+
+        .blob-1 {
+            top: -10%;
+            left: -10%;
+            width: 500px;
+            height: 500px;
+            background: purple;
+            animation-delay: 0s;
+        }
+
+        .blob-2 {
+            bottom: -10%;
+            right: -10%;
+            width: 600px;
+            height: 600px;
+            background: blue;
+            animation-delay: 2s;
+        }
+
+        .blob-3 {
+            top: 40%;
+            left: 40%;
+            width: 400px;
+            height: 400px;
+            background: #ec4899; /* pink-500 */
+            transform: translate(-50%, -50%);
+            animation-delay: 4s;
+        }
+
+        @keyframes float {
+            0% { transform: translate(0px, 0px) scale(1); }
+            33% { transform: translate(30px, -50px) scale(1.1); }
+            66% { transform: translate(-20px, 20px) scale(0.9); }
+            100% { transform: translate(0px, 0px) scale(1); }
+        }
+
+        /* Text Gradient Animation */
+        .text-gradient {
+            background: linear-gradient(to right, #60a5fa, #c084fc, #f472b6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-size: 200% auto;
+            animation: gradientMove 5s linear infinite;
+        }
+
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Custom Scrollbar for card content if needed */
+        .custom-scroll::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: rgba(255,255,255,0.05);
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.2);
+            border-radius: 4px;
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .animate-fade-in-up {
+            animation: fadeInUp 1s ease-out forwards;
+        }
+
+        .animate-spin-slow {
+            animation: spin 3s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="h-screen w-full flex items-center justify-center relative selection:bg-pink-500 selection:text-white">
+
+    <!-- Canvas for Particles -->
+  <canvas id="particleCanvas" class="absolute inset-0 z-0 w-full h-full"></canvas>
+
+    <!-- Glowing Background Blobs -->
+    <div class="blob blob-1 rounded-full bg-indigo-600 mix-blend-multiply filter blur-3xl opacity-40 animate-blob"></div>
+    <div class="blob blob-2 rounded-full bg-purple-600 mix-blend-multiply filter blur-3xl opacity-40 animate-blob animation-delay-2000"></div>
+    <div class="blob blob-3 rounded-full bg-pink-600 mix-blend-multiply filter blur-3xl opacity-40 animate-blob animation-delay-4000"></div>
+
+    <!-- Music Control -->
+    <div class="fixed top-6 right-6 z-50">
+        <button id="musicBtn" class="glass-card w-12 h-12 rounded-full flex items-center justify-center text-white hover:bg-white/10 transition-all duration-300 cursor-pointer group">
+            <i class="fas fa-music group-hover:hidden"></i>
+            <i class="fas fa-play hidden group-hover:block" id="musicIcon"></i>
+        </button>
+    </div>
+
+    <!-- Audio Player -->
+    <audio id="audioPlayer" loop preload="auto">
+        <source src="https://archive.org/download/WhamLastChristmas/Wham!%20-%20Last%20Christmas.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- Main Card -->
+    <main class="z-10 w-full max-w-md p-6 animate-fade-in-up">
+        <div class="glass-card rounded-3xl p-8 text-center transform transition-all duration-500 hover:scale-[1.02] hover:shadow-2xl relative overflow-hidden group">
+            
+            <!-- Shine Effect on Card -->
+            <div class="absolute top-0 left-[-100%] w-1/2 h-full bg-gradient-to-r from-transparent via-white/10 to-transparent skew-x-12 transition-all duration-1000 group-hover:left-[150%]"></div>
+
+            <!-- Profile Image -->
+            <div class="relative w-32 h-32 mx-auto mb-6">
+                <div class="absolute inset-0 bg-gradient-to-r from-blue-500 to-pink-500 rounded-full blur opacity-75 animate-pulse"></div>
+                <img src="https://i.ibb.co/m5nVS3Bx/IMG-3902.jpg" 
+                     alt="Profile" 
+                     class="relative w-full h-full object-cover rounded-full border-2 border-white/20 shadow-lg" />
+            </div>
+
+            <!-- Text Content -->
+            <h1 class="text-4xl font-extrabold mb-2 tracking-tight text-white">
+                #давит
+            </h1>
+            <p class="text-sm font-semibold tracking-widest text-gradient mb-6">
+                ui/ux designer & developer
+            </p>
+            
+            <p class="text-slate-300 text-sm leading-relaxed mb-8 font-light">
+                ну короче делаю чето  се понятно вроде 💤💤💤
+            </p>
+
+            <!-- Buttons / Links -->
+            <div class="flex flex-col gap-4">
+                <a href="https://t.me/yweup" target="_blank" class="group relative px-6 py-3 rounded-xl bg-white/10 hover:bg-white/20 transition-all duration-300 border border-white/10 flex items-center justify-center gap-3 text-white overflow-hidden">
+                    <span class="absolute w-0 h-0 transition-all duration-500 ease-out bg-white rounded-full group-hover:w-56 group-hover:h-56 opacity-10"></span>
+                    <i class="fab fa-telegram-plane text-xl"></i>
+                    <span class="relative font-medium">написать в telegram</span>
+                </a>
+
+                <a href="https://yweup.github.io/OT3blBbl/" target="_blank" class="group relative px-6 py-3 rounded-xl bg-white/10 hover:bg-white/20 transition-all duration-300 border border-white/10 flex items-center justify-center gap-3 text-white overflow-hidden">
+                    <span class="absolute w-0 h-0 transition-all duration-500 ease-out bg-white rounded-full group-hover:w-56 group-hover:h-56 opacity-10"></span>
+                    <i class="fas fa-star text-xl"></i>
+                    <span class="relative font-medium">отзывы</span>
+                </a>
+
+
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <p class="text-center text-slate-500 text-xs mt-8 font-light">
+            © 2026 design by davit
+        </p>
+    </main>
+
+    <script>
+      // Particle System Configuration (Snow Effect)
+        const canvas = document.getElementById('particleCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        let width, height;
+        let particles = [];
+        const particleCount = 150; // Increased for snow density
+
+        // Resize Handling
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        // Particle Class (Snowflake)
+        class Particle {
+            constructor() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height;
+                this.vx = (Math.random() - 0.5) * 0.5; // Slight horizontal drift
+                this.vy = Math.random() * 1 + 0.5; // Falling speed
+                this.size = Math.random() * 2 + 1;
+                this.opacity = Math.random() * 0.5 + 0.3;
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+
+                // Reset when off screen (bottom)
+                if (this.y > height) {
+                    this.y = -10;
+                    this.x = Math.random() * width;
+                }
+                
+                // Wrap around sides
+                if (this.x > width) this.x = 0;
+                if (this.x < 0) this.x = width;
+            }
+
+            draw() {
+                ctx.fillStyle = rgba(255, 255, 255, ${this.opacity});
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        // Initialize Particles
+        function init() {
+            particles = [];
+            for (let i = 0; i < particleCount; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        // Animation Loop
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+            
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+            }
+            requestAnimationFrame(animate);
+        }
+
+        init();
+        animate();
+
+        // 3D Tilt Effect for Card
+        const card = document.querySelector('.glass-card');
+        const container = document.querySelector('main');
+
+        container.addEventListener('mousemove', (e) => {
+            const rect = card.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            // Calculate rotation based on cursor position
+            // Rotate X is based on Y axis movement, Rotate Y is based on X axis movement
+            const xRotation = -1 * ((y - rect.height / 2) / rect.height * 20); // Max 10deg
+            const yRotation = (x - rect.width / 2) / rect.width * 20;   // Max 10deg
+            
+            card.style.transform = perspective(1000px) rotateX(${xRotation}deg) rotateY(${yRotation}deg) scale(1.02);
+        });
+
+        container.addEventListener('mouseleave', () => {
+            card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) scale(1)';
+        });
+
+        // Music Player Logic
+        const musicBtn = document.getElementById('musicBtn');
+        const musicIcon = document.getElementById('musicIcon');
+        const audioPlayer = document.getElementById('audioPlayer');
+        let isPlaying = false;
+
+        // Set volume explicitly to max
+        audioPlayer.volume = 1.0;
+
+        function updateMusicUI(playing) {
+            const icons = musicBtn.querySelectorAll('i');
+            if (playing) {
+                musicIcon.classList.remove('fa-play');
+                musicIcon.classList.add('fa-pause');
+                musicBtn.classList.add('animate-spin-slow');
+                
+                // Show pause icon logic
+                icons[0].classList.add('hidden'); 
+                icons[1].classList.remove('hidden');
+                icons[1].classList.
+                  remove('group-hover:block');
+            } else {
+                musicIcon.classList.remove('fa-pause');
+                musicIcon.classList.add('fa-play');
+                musicBtn.classList.remove('animate-spin-slow');
+                
+                // Show play icon logic
+                icons[0].classList.remove('hidden'); 
+                icons[1].classList.add('hidden');
+                icons[1].classList.add('group-hover:block');
+            }
+        }
+
+        function togglePlay() {
+            if (audioPlayer.paused) {
+                const playPromise = audioPlayer.play();
+                if (playPromise !== undefined) {
+                    playPromise
+                        .then(() => {
+                            isPlaying = true;
+                            updateMusicUI(true);
+                        })
+                        .catch(error => {
+                            console.error("Playback failed:", error);
+                            // If auto-play failed, UI shouldn't show playing
+                            isPlaying = false;
+                            updateMusicUI(false);
+                        });
+                }
+            } else {
+                audioPlayer.pause();
+                isPlaying = false;
+                updateMusicUI(false);
+            }
+        }
+
+        // Click on button
+        musicBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            togglePlay();
+        });
+
+        // Global Auto-play unlocker
+        const enableAudio = () => {
+            // Only try if not already playing
+            if (audioPlayer.paused && !isPlaying) {
+                audioPlayer.play()
+                    .then(() => {
+                        isPlaying = true;
+                        updateMusicUI(true);
+                        // Remove listeners once successful
+                        ['click', 'keydown', 'touchstart'].forEach(evt => 
+                            document.removeEventListener(evt, enableAudio)
+                        );
+                    })
+                    .catch(err => {
+                        // Silent fail, waiting for next interaction
+                        console.log("Autoplay waiting for interaction");
+                    });
+            }
+        };
+
+        // Attempt on load
+        window.addEventListener('load', () => {
+             // Small delay to ensure DOM is ready
+             setTimeout(enableAudio, 500);
+        });
+
+        // Attempt on any interaction
+        ['click', 'keydown', 'touchstart'].forEach(evt => 
+            document.addEventListener(evt, enableAudio)
+        );
+    </script>
+</body>
+</html>
